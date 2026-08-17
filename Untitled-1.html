@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perpustakaan Digital - CodeIgniter Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <nav class="bg-indigo-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-indigo-600 p-2 rounded-lg text-amber-300 text-xl">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-wide">PerpusDigital CI</span>
+                        <span class="text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded ml-2 hidden sm:inline-block">MVC Architecture</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-sm font-medium">Administrator</div>
+                        <div class="text-xs text-indigo-200">admin@perpus.local</div>
+                    </div>
+                    <button onclick="logout()" class="bg-indigo-800 hover:bg-indigo-900 text-indigo-100 px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center space-x-1">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full grid grid-cols-1 md:grid-cols-4 gap-6">
+        
+        <!-- Sidebar Navigation -->
+        <div class="md:col-span-1 space-y-2">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-1">
+                <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2">Menu Utama</div>
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition bg-indigo-50 text-indigo-700">
+                    <i class="fa-solid fa-chart-pie w-5"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="switchTab('buku')" id="nav-buku" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-book w-5"></i>
+                    <span>Data Buku (CRUD)</span>
+                </button>
+                <button onclick="switchTab('peminjaman')" id="nav-peminjaman" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-handshake w-5"></i>
+                    <span>Peminjaman</span>
+                </button>
+            </div>
+
+            <!-- CodeIgniter Info Card -->
+            <div class="bg-gradient-to-br from-indigo-900 to-slate-900 rounded-2xl p-5 text-white shadow-sm">
+                <div class="flex items-center space-x-2 text-indigo-300 mb-2">
+                    <i class="fa-solid fa-code"></i>
+                    <span class="text-xs font-bold uppercase tracking-wider">CodeIgniter MVC</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                    Aplikasi ini mensimulasikan struktur controller <code>Buku.php</code> dan model <code>Buku_model.php</code> secara interaktif di sisi klien.
+                </p>
+                <div class="text-xs text-amber-300 font-mono bg-indigo-950 p-2 rounded-lg border border-indigo-800">
+                    Status: Connected to Memory DB
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="md:col-span-3 space-y-6">
+
+            <!-- TAB 1: DASHBOARD -->
+            <div id="tab-dashboard" class="space-y-6">
+                <!-- Welcome Banner -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">Selamat Datang, Admin! 👋</h1>
+                        <p class="text-sm text-slate-500 mt-1">Berikut adalah ringkasan data perpustakaan digital saat ini.</p>
+                    </div>
+                    <button onclick="switchTab('buku')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Buku Baru</span>
+                    </button>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-book"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium">Total Koleksi Buku</div>
+                            <div class="text-2xl font-bold text-slate-800" id="stat-total-buku">0</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium">Buku Tersedia</div>
+                            <div class="text-2xl font-bold text-slate-800" id="stat-tersedia">0</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-hand-holding"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium">Sedang Dipinjam</div>
+                            <div class="text-2xl font-bold text-slate-800" id="stat-dipinjam">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Books Table preview -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <h2 class="font-bold text-slate-800">Koleksi Buku Terbaru</h2>
+                        <button onclick="switchTab('buku')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Lihat Semua →</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-400 font-semibold border-b border-slate-100">
+                                <tr>
+                                    <th class="px-6 py-3">Judul Buku</th>
+                                    <th class="px-6 py-3">Penulis</th>
+                                    <th class="px-6 py-3">Tahun</th>
+                                    <th class="px-6 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-buku-list" class="divide-y divide-slate-100">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: DATA BUKU (CRUD) -->
+            <div id="tab-buku" class="space-y-6 hidden">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">Manajemen Data Buku</h1>
+                        <p class="text-sm text-slate-500 mt-1">Implementasi Controller <code>Buku.php</code> (Create, Read, Update, Delete).</p>
+                    </div>
+                    <button onclick="openModalTambah()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Buku</span>
+                    </button>
+                </div>
+
+                <!-- Buku Table Container -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                        <div class="relative w-full max-w-xs">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="search-buku" oninput="renderBukuTable()" placeholder="Cari judul atau penulis..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-400 font-semibold border-b border-slate-100">
+                                <tr>
+                                    <th class="px-6 py-3">No</th>
+                                    <th class="px-6 py-3">Judul Buku</th>
+                                    <th class="px-6 py-3">Penulis</th>
+                                    <th class="px-6 py-3">Tahun Terbit</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="buku-table-body" class="divide-y divide-slate-100">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PEMINJAMAN -->
+            <div id="tab-peminjaman" class="space-y-6 hidden">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">Transaksi Peminjaman</h1>
+                        <p class="text-sm text-slate-500 mt-1">Catatan peminjaman buku oleh anggota perpustakaan.</p>
+                    </div>
+                    <button onclick="openModalPinjam()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                        <span>Catat Peminjaman</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-400 font-semibold border-b border-slate-100">
+                                <tr>
+                                    <th class="px-6 py-3">Nama Peminjam</th>
+                                    <th class="px-6 py-3">Judul Buku</th>
+                                    <th class="px-6 py-3">Tanggal Pinjam</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="peminjaman-table-body" class="divide-y divide-slate-100">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH/EDIT BUKU -->
+    <div id="modal-buku" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="modal-buku-title" class="font-bold text-lg text-slate-800">Tambah Buku Baru</h3>
+                <button onclick="closeModalBuku()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-buku" onsubmit="saveBuku(event)" class="space-y-4">
+                <input type="hidden" id="buku-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Buku</label>
+                    <input type="text" id="input-judul" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" placeholder="Contoh: Pemrograman Web CodeIgniter">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Penulis</label>
+                    <input type="text" id="input-penulis" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" placeholder="Contoh: Budi Raharjo">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Terbit</label>
+                    <input type="number" id="input-tahun" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" placeholder="2025">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModalBuku()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-medium transition">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition">Simpan Buku</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PINJAM BUKU -->
+    <div id="modal-pinjam" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-800">Catat Peminjaman Buku</h3>
+                <button onclick="closeModalPinjam()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="savePinjaman(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Anggota Peminjam</label>
+                    <input type="text" id="input-peminjam" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" placeholder="Nama lengkap...">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Buku Tersedia</label>
+                    <select id="select-buku-pinjam" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModalPinjam()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-medium transition">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition">Proses Pinjam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CUSTOM TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-3 z-50">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-message" class="text-sm font-medium">Berhasil menyimpan data</span>
+    </div>
+
+    <script>
+        // Mock Database in memory (Simulating Buku_model.php and database tables)
+        let daftarBuku = [
+            { id: 1, judul: 'Pemrograman Web dengan CodeIgniter', penulis: 'Andi Prasetyo', tahun: 2024, status: 'Tersedia' },
+            { id: 2, judul: 'Arsitektur MVC dan Desain Pattern', penulis: 'Siti Aminah', tahun: 2023, status: 'Dipinjam' },
+            { id: 3, judul: 'Database MySQL Tingkat Lanjut', penulis: 'Rudi Hartono', tahun: 2025, status: 'Tersedia' },
+            { id: 4, judul: 'Pengantar Kecerdasan Buatan', penulis: 'Dewi Lestari', tahun: 2022, status: 'Tersedia' }
+        ];
+
+        let daftarPeminjaman = [
+            { id: 1, peminjam: 'Ahmad Fauzi', judulBuku: 'Arsitektur MVC dan Desain Pattern', tanggal: '2026-06-10', status: 'Dipinjam' }
+        ];
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toast-message');
+            const icon = document.getElementById('toast-icon');
+            msg.textContent = message;
+            if (type === 'success') {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else {
+                icon.className = 'fa-solid fa-circle-exclamation text-amber-400';
+            }
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function switchTab(tabName) {
+            ['dashboard', 'buku', 'peminjaman'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`nav-${t}`).className = 'w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition text-slate-600 hover:bg-slate-100';
+            });
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabName}`).className = 'w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl font-medium text-sm transition bg-indigo-50 text-indigo-700';
+            
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'buku') renderBukuTable();
+            if (tabName === 'peminjaman') renderPeminjamanTable();
+        }
+
+        function updateDashboard() {
+            const total = daftarBuku.length;
+            const tersedia = daftarBuku.filter(b => b.status === 'Tersedia').length;
+            const dipinjam = daftarBuku.filter(b => b.status === 'Dipinjam').length;
+
+            document.getElementById('stat-total-buku').textContent = total;
+            document.getElementById('stat-tersedia').textContent = tersedia;
+            document.getElementById('stat-dipinjam').textContent = dipinjam;
+
+            const recentBody = document.getElementById('recent-buku-list');
+            recentBody.innerHTML = daftarBuku.slice(0, 3).map(b => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-6 py-3 font-medium text-slate-800">${b.judul}</td>
+                    <td class="px-6 py-3 text-slate-600">${b.penulis}</td>
+                    <td class="px-6 py-3 text-slate-500">${b.tahun}</td>
+                    <td class="px-6 py-3">
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full ${b.status === 'Tersedia' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-amber-50 text-amber-600 border border-amber-200'}">
+                            ${b.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderBukuTable() {
+            const keyword = document.getElementById('search-buku').value.toLowerCase();
+            const filtered = daftarBuku.filter(b => b.judul.toLowerCase().includes(keyword) || b.penulis.toLowerCase().includes(keyword));
+            const tbody = document.getElementById('buku-table-body');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Tidak ada data buku ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((b, index) => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-6 py-3 text-slate-500">${index + 1}</td>
+                    <td class="px-6 py-3 font-medium text-slate-800">${b.judul}</td>
+                    <td class="px-6 py-3 text-slate-600">${b.penulis}</td>
+                    <td class="px-6 py-3 text-slate-500">${b.tahun}</td>
+                    <td class="px-6 py-3">
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full ${b.status === 'Tersedia' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-amber-50 text-amber-600 border border-amber-200'}">
+                            ${b.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-3 text-right space-x-2">
+                        <button onclick="editBuku(${b.id})" class="text-indigo-600 hover:text-indigo-800 p-1.5 rounded-lg hover:bg-indigo-50 transition" title="Edit Buku">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="hapusBuku(${b.id})" class="text-rose-600 hover:text-rose-800 p-1.5 rounded-lg hover:bg-rose-50 transition" title="Hapus Buku">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPeminjamanTable() {
+            const tbody = document.getElementById('peminjaman-table-body');
+            if (daftarPeminjaman.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Belum ada transaksi peminjaman aktif.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = daftarPeminjaman.map(p => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-6 py-3 font-medium text-slate-800">${p.peminjam}</td>
+                    <td class="px-6 py-3 text-slate-600">${p.judulBuku}</td>
+                    <td class="px-6 py-3 text-slate-500">${p.tanggal}</td>
+                    <td class="px-6 py-3">
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-600 border border-amber-200">
+                            ${p.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-3 text-right">
+                        <button onclick="kembalikanBuku(${p.id}, '${p.judulBuku}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-medium transition shadow-sm">
+                            Kembalikan
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openModalTambah() {
+            document.getElementById('modal-buku-title').textContent = 'Tambah Buku Baru';
+            document.getElementById('buku-id').value = '';
+            document.getElementById('input-judul').value = '';
+            document.getElementById('input-penulis').value = '';
+            document.getElementById('input-tahun').value = new Date().getFullYear();
+            document.getElementById('modal-buku').classList.remove('hidden');
+        }
+
+        function editBuku(id) {
+            const b = daftarBuku.find(item => item.id === id);
+            if (!b) return;
+            document.getElementById('modal-buku-title').textContent = 'Edit Data Buku';
+            document.getElementById('buku-id').value = b.id;
+            document.getElementById('input-judul').value = b.judul;
+            document.getElementById('input-penulis').value = b.penulis;
+            document.getElementById('input-tahun').value = b.tahun;
+            document.getElementById('modal-buku').classList.add('flex');
+            document.getElementById('modal-buku').classList.remove('hidden');
+        }
+
+        function closeModalBuku() {
+            document.getElementById('modal-buku').classList.add('hidden');
+        }
+
+        function saveBuku(event) {
+            event.preventDefault();
+            const id = document.getElementById('buku-id').value;
+            const judul = document.getElementById('input-judul').value;
+            const penulis = document.getElementById('input-penulis').value;
+            const tahun = document.getElementById('input-tahun').value;
+
+            if (id) {
+                // Update
+                const index = daftarBuku.findIndex(b => b.id == id);
+                if (index !== -1) {
+                    daftarBuku[index].judul = judul;
+                    daftarBuku[index].penulis = penulis;
+                    daftarBuku[index].tahun = tahun;
+                    showToast('Data buku berhasil diperbarui!');
+                }
+            } else {
+                // Insert Create
+                const newId = daftarBuku.length > 0 ? Math.max(...daftarBuku.map(b => b.id)) + 1 : 1;
+                daftarBuku.push({ id: newId, judul, penulis, tahun, status: 'Tersedia' });
+                showToast('Buku baru berhasil ditambahkan!');
+            }
+
+            closeModalBuku();
+            renderBukuTable();
+        }
+
+        function hapusBuku(id) {
+            const buku = daftarBuku.find(b => b.id === id);
+            if (buku && buku.status === 'Dipinjam') {
+                showToast('Buku sedang dipinjam, tidak dapat dihapus!', 'warning');
+                return;
+            }
+            daftarBuku = daftarBuku.filter(b => b.id !== id);
+            renderBukuTable();
+            showToast('Buku berhasil dihapus dari sistem.');
+        }
+
+        function openModalPinjam() {
+            const select = document.getElementById('select-buku-pinjam');
+            const tersediaBuku = daftarBuku.filter(b => b.status === 'Tersedia');
+            
+            if (tersediaBuku.length === 0) {
+                showToast('Tidak ada buku yang tersedia untuk dipinjam saat ini.', 'warning');
+                return;
+            }
+
+            select.innerHTML = tersediaBuku.map(b => `<option value="${b.judul}">${b.judul} (${b.penulis})</option>`).join('');
+            document.getElementById('input-peminjam').value = '';
+            document.getElementById('modal-pinjam').classList.remove('hidden');
+        }
+
+        function closeModalPinjam() {
+            document.getElementById('modal-pinjam').classList.add('hidden');
+        }
+
+        function savePinjaman(event) {
+            event.preventDefault();
+            const peminjam = document.getElementById('input-peminjam').value;
+            const judulBuku = document.getElementById('select-buku-pinjam').value;
+            const tanggal = new Date().toISOString().split('T')[0];
+
+            // Update status buku
+            const b = daftarBuku.find(item => item.judul === judulBuku);
+            if (b) b.status = 'Dipinjam';
+
+            const newId = daftarPeminjaman.length > 0 ? Math.max(...daftarPeminjaman.map(p => p.id)) + 1 : 1;
+            daftarPeminjaman.push({ id: newId, peminjam, judulBuku, tanggal, status: 'Dipinjam' });
+
+            closeModalPinjam();
+            renderPeminjamanTable();
+            showToast('Transaksi peminjaman berhasil dicatat!');
+        }
+
+        function kembalikanBuku(id, judulBuku) {
+            daftarPeminjaman = daftarPeminjaman.filter(p => p.id !== id);
+            const b = daftarBuku.find(item => item.judul === judulBuku);
+            if (b) b.status = 'Tersedia';
+            renderPeminjamanTable();
+            showToast('Buku telah dikembalikan dan tersedia kembali.');
+        }
+
+        function logout() {
+            showToast('Sesi ditutup. Mengalihkan ke halaman login...', 'warning');
+            setTimeout(() => {
+                switchTab('dashboard');
+            }, 1000);
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>
+
